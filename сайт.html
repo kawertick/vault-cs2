@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAULT — CS2 Кейсы и Апгрейды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08050e; --panel: #110b1a; --card: #181124; --card-hover: #1f1630;
+  --border: #2a1f3d; --border-bright: #442f66;
+  --text: #ffffff; --text-muted: #8879a6;
+  --accent: #9333ea; --accent-glow: rgba(147, 51, 234, 0.4);
+  --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+  --green: #10b981; --green-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  --gold: #fbbf24; --red: #ef4444;
+  --r-consumer: #b0c3d9; --r-industrial: #5e98d9; --r-milspec: #4b69ff;
+  --r-restricted: #8847ff; --r-classified: #d32ce6; --r-covert: #eb4b4b;
+  --r-contraband: #e4ae39; --r-rare: #ffd700;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background-color: var(--bg); color: var(--text);
+  font-family: 'Manrope', sans-serif; font-size: 14px;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  background-image: radial-gradient(circle at 15% 0%, rgba(147, 51, 234, 0.15) 0%, transparent 40%),
+                    radial-gradient(circle at 85% 100%, rgba(147, 51, 234, 0.1) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* HEADER */
+header {
+  height: 80px; background: rgba(17, 11, 26, 0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 40px; flex-shrink: 0; z-index: 100;
+}
+.logo { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; display: flex; align-items: center; gap: 12px; }
+.logo-icon { width: 32px; height: 32px; fill: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+nav { display: flex; height: 100%; gap: 12px; }
+nav a {
+  display: flex; align-items: center; padding: 0 24px; color: var(--text-muted);
+  text-decoration: none; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+  border-bottom: 2px solid transparent; transition: .3s; cursor: pointer;
+}
+nav a:hover, nav a.active { color: #fff; border-bottom-color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
+.header-right { display: flex; align-items: center; gap: 20px; }
+.currency-switch { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px; position: relative; z-index: 101; }
+.currency-switch button { background: transparent; border: none; color: var(--text-muted); padding: 6px 16px; font-weight: 700; font-family: 'Rajdhani', sans-serif; font-size: 15px; cursor: pointer; transition: .3s; border-radius: 6px; }
+.currency-switch button.active { background: var(--accent-gradient); color: #fff; box-shadow: 0 0 15px var(--accent-glow); }
+.balance-box { background: var(--card); border: 1px solid var(--border); padding: 8px 24px; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 12px; }
+
+/* MAIN VIEWS */
+main { flex: 1; overflow-y: auto; position: relative; }
+.view { display: none; padding: 48px 40px; min-height: 100%; }
+.view.active { display: block; }
+.content { max-width: 1320px; margin: 0 auto; }
+
+/* CASES VIEW */
+.section-title { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 16px; }
+.section-title::before { content: ''; width: 6px; height: 28px; background: var(--accent-gradient); border-radius: 4px; box-shadow: 0 0 15px var(--accent-glow); }
+.cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-bottom: 56px; }
+.case-card { background: linear-gradient(180deg, var(--card) 0%, var(--panel) 100%); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.case-card:hover { border-color: var(--border-bright); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 30px var(--accent-glow); }
+.case-img { width: 100%; height: 140px; display: flex; align-items: center; justify-content: center; transition: .4s; filter: drop-shadow(0 25px 25px rgba(0,0,0,0.7)); }
+.case-card:hover .case-img { transform: scale(1.1) translateY(-5px); filter: drop-shadow(0 30px 35px rgba(147, 51, 234, 0.3)); }
+.case-img svg { height: 100%; max-width: 100%; }
+.case-info { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: auto; border-top: 1px solid var(--border); padding-top: 20px; }
+.case-name { font-weight: 700; font-size: 16px; color: #fff; }
+.case-price { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+
+/* UPGRADES VIEW */
+.upgrade-layout { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
+.inv-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; height: calc(100vh - 200px); overflow-y: auto; }
+.inv-panel h3 { font-family: 'Rajdhani', sans-serif; font-size: 18px; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+.inv-list { display: flex; flex-direction: column; gap: 8px; }
+.inv-item-mini { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer; transition: .2s; border-left: 3px solid var(--rarity); }
+.inv-item-mini:hover { background: var(--card-hover); border-color: var(--border-bright); transform: translateX(4px); }
+.inv-item-mini img { width: 50px; height: 30px; object-fit: contain; }
+.inv-item-mini .im-info { display: flex; flex-direction: column; }
+.inv-item-mini .im-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.inv-item-mini .im-price { font-family: 'Rajdhani', sans-serif; font-size: 14px; color: var(--gold); font-weight: 700; }
+
+.upgrade-workspace { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; align-items: center; }
+.slots-row { display: flex; align-items: center; justify-content: center; gap: 40px; width: 100%; margin-bottom: 32px; }
+.slot-box { width: 200px; height: 160px; background: var(--panel); border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; transition: .3s; position: relative; }
+.slot-box.filled { border-style: solid; border-color: var(--border-bright); box-shadow: 0 0 20px rgba(0,0,0,0.3); background: var(--card-hover); }
+.slot-box img { width: 120px; height: 70px; object-fit: contain; margin-bottom: 12px; }
+.slot-box .b-name, .slot-box .t-name { font-size: 12px; font-weight: 700; text-align: center; color: #fff; line-height: 1.2; }
+.slot-box .b-price, .slot-box .t-price { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); margin-top: 4px; }
+.slot-box .placeholder { color: var(--text-muted); font-size: 13px; text-align: center; font-weight: 500; }
+
+/* WHEEL */
+.wheel-container { position: relative; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; }
+.wheel-pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid var(--accent); z-index: 20; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8)); }
+.wheel { width: 280px; height: 280px; border-radius: 50%; box-shadow: 0 0 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.5); position: relative; border: 4px solid var(--border); z-index: 1; }
+.wheel::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--panel); border: 1px solid var(--border); z-index: 2; }
+.wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 140px; height: 140px; background: var(--card); border: 4px solid var(--border); border-radius: 50%; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); text-align: center; padding: 10px; }
+.wheel-center .chance-val { font-family: 'Rajdhani', sans-serif; font-size: 42px; font-weight: 700; color: #fff; line-height: 1; }
+.wheel-center .chance-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-top: 4px; }
+
+/* CONTROLS */
+.slider-box { width: 100%; max-width: 600px; margin-bottom: 24px; }
+.slider-box input[type=range] { width: 100%; -webkit-appearance: none; background: transparent; margin: 15px 0; }
+.slider-box input[type=range]:focus { outline: none; }
+.slider-box input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: var(--border); border-radius: 4px; }
+.slider-box input[type=range]::-webkit-slider-thumb { height: 24px; width: 24px; border-radius: 50%; background: var(--accent); cursor: pointer; -webkit-appearance: none; margin-top: -8px; box-shadow: 0 0 10px var(--accent-glow); }
+.slider-labels { display: flex; justify-content: space-between; font-family: 'Rajdhani', sans-serif; font-weight: 600; color: var(--text-muted); font-size: 14px; }
+.upgrade-btn { width: 100%; max-width: 600px; padding: 18px; background: var(--accent-gradient); color: #fff; border: none; border-radius: 12px; font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; cursor: pointer; transition: .3s; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 8px 24px var(--accent-glow); }
+.upgrade-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px var(--accent-glow); filter: brightness(1.1); }
+.upgrade-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+/* MODALS */
+.overlay { position: fixed; inset: 0; background: rgba(4, 2, 8, 0.9); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+.overlay.active { display: flex; }
+.modal { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 1000px; display: flex; flex-direction: column; max-height: 90vh; animation: modalIn .3s cubic-bezier(0.175, 0.885, 0.32, 1.1); }
+@keyframes modalIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: none; } }
+.modal-header { padding: 28px 32px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h2 { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.close-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 20px; transition: .3s; display: flex; align-items: center; justify-content: center; }
+.close-btn:hover { background: var(--red); color: #fff; border-color: var(--red); transform: rotate(90deg); }
+.modal-body { padding: 32px; overflow-y: auto; }
+
+/* PREVIEW & CONTROLS (CASES) */
+.preview-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 32px; }
+.preview-title { font-size: 14px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.preview-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-height: 220px; overflow-y: auto; padding-right: 8px; }
+.preview-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+.preview-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--rarity); border-radius: 12px 12px 0 0; }
+.preview-item .img-box { width: 90px; height: 50px; display: flex; align-items: center; justify-content: center; }
+.preview-item .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.preview-item .p-name { font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; font-weight: 700; }
+.preview-item .p-stats { display: flex; justify-content: space-between; width: 100%; font-size: 13px; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+.preview-item .p-stats .chance { color: var(--accent); }
+
+.qty-switch { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+.qty-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 24px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px; cursor: pointer; transition: .2s; border-radius: 6px; }
+.qty-btn.active { background: var(--accent-gradient); color: #fff; }
+.fast-toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.fast-toggle input { display: none; }
+.toggle-track { width: 48px; height: 26px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; position: relative; transition: .3s; }
+.toggle-thumb { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: var(--text-muted); border-radius: 50%; transition: .3s; }
+.fast-toggle input:checked + .toggle-track { background: var(--accent); border-color: var(--accent); }
+.fast-toggle input:checked + .toggle-track .toggle-thumb { left: 24px; background: #fff; }
+.fast-toggle span { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+
+.roulette-container { background: #040207; border: 1px solid var(--border); border-radius: 16px; height: 150px; position: relative; overflow: hidden; margin-bottom: 32px; }
+.roulette-container::before, .roulette-container::after { content: ''; position: absolute; top: 0; bottom: 0; width: 150px; z-index: 10; pointer-events: none; }
+.roulette-container::before { left: 0; background: linear-gradient(90deg, #040207, transparent); }
+.roulette-container::after { right: 0; background: linear-gradient(-90deg, #040207, transparent); }
+.needle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--accent); transform: translateX(-50%); z-index: 20; box-shadow: 0 0 20px var(--accent); }
+.needle::after { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 14px solid var(--accent); }
+.roulette-strip { display: flex; height: 100%; will-change: transform; }
+.strip-item { flex-shrink: 0; width: 130px; height: 100%; border-right: 1px solid rgba(255,255,255,0.03); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--card); position: relative; }
+.strip-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--rarity); }
+.strip-item .img-box { width: 100px; height: 60px; display: flex; align-items: center; justify-content: center; }
+.strip-item .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.strip-item .s-name { font-size: 11px; color: var(--text-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; padding: 0 10px; }
+.strip-item.win { box-shadow: inset 0 0 0 3px var(--accent); z-index: 5; background: var(--card-hover); }
+
+.result-box { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 24px; gap: 24px; }
+.result-hint { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+.result-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; width: 100%; }
+.win-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--rarity); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+.win-card .img-box { width: 80px; height: 50px; display: flex; align-items: center; justify-content: center; }
+.win-card .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.win-card .w-info { display: flex; flex-direction: column; gap: 4px; }
+.win-card .w-name { font-size: 14px; font-weight: 700; color: #fff; }
+.win-card .w-price { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); }
+
+.sell-winners-btn { background: var(--green-gradient); color: #fff; border: none; padding: 16px 40px; border-radius: 10px; font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer; transition: .3s; text-transform: uppercase; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+.spin-btn { width: 100%; padding: 20px; background: var(--accent-gradient); color: #fff; border: none; border-radius: 12px; font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; cursor: pointer; transition: .3s; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; box-shadow: 0 8px 24px var(--accent-glow); }
+.spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spin-btn .s-price { background: rgba(0,0,0,0.3); padding: 8px 20px; border-radius: 8px; font-size: 18px; }
+
+/* INVENTORY MODAL */
+.inv-actions { display: flex; gap: 16px; align-items: center; }
+.sell-all-btn { background: var(--green-gradient); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: .3s; text-transform: uppercase; }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+.inv-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative; overflow: hidden; transition: all 0.3s; }
+.inv-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--rarity); box-shadow: 0 0 15px var(--rarity); }
+.inv-card .img-box { width: 100%; height: 80px; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.inv-card .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.inv-card .i-name { font-size: 13px; font-weight: 700; text-align: center; height: 36px; overflow: hidden; z-index: 1; }
+.inv-card .i-price { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); z-index: 1; }
+.inv-card .sell-btn { width: 100%; padding: 10px; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: .3s; z-index: 1; text-transform: uppercase; }
+.inv-card .sell-btn:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.inv-empty { grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; gap: 20px; }
+.inv-empty svg { width: 80px; height: 80px; fill: var(--border-bright); opacity: 0.5; }
+.inv-empty span { font-size: 16px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    VAULT
+  </div>
+  <nav>
+    <a href="#" class="nav-link active" onclick="switchView('view-cases', this)">КЕЙСЫ</a>
+    <a href="#" class="nav-link" onclick="switchView('view-upgrades', this)">АПГРЕЙДЫ</a>
+    <a href="#" onclick="openInventory(event)">ИНВЕНТАРЬ</a>
+  </nav>
+  <div class="header-right">
+    <div class="currency-switch" id="currency-switch">
+      <button class="active" data-cur="USD">USD</button>
+      <button data-cur="RUB">RUB</button>
+    </div>
+    <div class="balance-box" id="main-balance">$5,000</div>
+  </div>
+</header>
+
+<main>
+  <!-- CASES VIEW -->
+  <div id="view-cases" class="view active">
+    <div class="content">
+      <h2 class="section-title">Дешевые</h2>
+      <div class="cases-grid" id="budget-grid"></div>
+      <h2 class="section-title">Средние</h2>
+      <div class="cases-grid" id="mid-grid"></div>
+      <h2 class="section-title">Дорогие</h2>
+      <div class="cases-grid" id="premium-grid"></div>
+    </div>
+  </div>
+
+  <!-- UPGRADES VIEW -->
+  <div id="view-upgrades" class="view">
+    <div class="content">
+      <div class="upgrade-layout">
+        <div class="inv-panel">
+          <h3>Выберите скин</h3>
+          <div class="inv-list" id="upgrade-inv-list"></div>
+        </div>
+
+        <div class="upgrade-workspace">
+          <div class="slots-row">
+            <div class="slot-box" id="bet-slot">
+              <div class="placeholder">Выберите скин слева</div>
+            </div>
+
+            <div class="wheel-container">
+              <div class="wheel-pointer"></div>
+              <div class="wheel" id="upgrade-wheel"></div>
+              <div class="wheel-center" id="wheel-center">
+                <span class="chance-val" id="wheel-chance">50%</span>
+                <span class="chance-lbl">Шанс</span>
+              </div>
+            </div>
+
+            <div class="slot-box" id="target-slot">
+              <div class="placeholder">Цель</div>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <input type="range" id="chance-slider" min="5" max="90" value="50" step="5">
+            <div class="slider-labels"><span>5%</span><span>90%</span></div>
+          </div>
+
+          <button class="upgrade-btn" id="upgrade-btn" disabled>Апгрейд</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- CASE MODAL -->
+<div class="overlay" id="case-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Кейс</h2>
+      <button class="close-btn" onclick="closeModal('case-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-box">
+        <div class="preview-title">Возможные предметы</div>
+        <div class="preview-grid" id="preview-grid"></div>
+      </div>
+      <div class="controls" style="display:flex;justify-content:space-between;margin-bottom:32px;">
+        <div class="qty-switch">
+          <button class="qty-btn active" data-qty="1">x1</button>
+          <button class="qty-btn" data-qty="2">x2</button>
+          <button class="qty-btn" data-qty="3">x3</button>
+          <button class="qty-btn" data-qty="5">x5</button>
+        </div>
+        <label class="fast-toggle">
+          <input type="checkbox" id="fast-spin">
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          <span>Быстрая прокрутка</span>
+        </label>
+      </div>
+      <div class="roulette-container">
+        <div class="needle"></div>
+        <div class="roulette-strip" id="roulette"></div>
+      </div>
+      <div class="result-box" id="result-box">
+        <span class="result-hint">Нажмите «Открыть», чтобы запустить рулетку</span>
+      </div>
+      <button class="spin-btn" id="spin-btn">
+        <span>Открыть</span>
+        <span class="s-price" id="spin-price">$0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY MODAL -->
+<div class="overlay" id="inv-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Инвентарь <span id="inv-total" style="color:var(--gold); font-size:24px; margin-left:12px;"></span></h2>
+      <div class="inv-actions">
+        <button class="sell-all-btn" onclick="sellAllInventory()">Продать всё</button>
+        <button class="close-btn" onclick="closeModal('inv-modal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="inv-grid" id="full-inv-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_SKINS = {
+  p250: { name:'P250 | Sand Dune', price:0.03, rarity:'consumer' },
+  nova: { name:'Nova | Predator', price:0.04, rarity:'industrial' },
+  galil: { name:'Galil AR | Cerberus', price:2, rarity:'milspec' },
+  sg553: { name:'SG 553 | Pulse', price:2, rarity:'milspec' },
+  famas: { name:'FAMAS | Doomkitty', price:4, rarity:'milspec' },
+  ump: { name:'UMP-45 | Primal Saber', price:5, rarity:'milspec' },
+  cz75: { name:'CZ75-Auto | Tacticat', price:1.5, rarity:'industrial' },
+  tec9: { name:'Tec-9 | Issac', price:1, rarity:'industrial' },
+  fiveseven: { name:'Five-SeveN | Monkey Business', price:12, rarity:'restricted' },
+  usps: { name:'USP-S | Cortex', price:14, rarity:'restricted' },
+  p90: { name:'P90 | Asiimov', price:15, rarity:'restricted' },
+  ak_red: { name:'AK-47 | Redline', price:23, rarity:'classified' },
+  m4_chanti: { name:'M4A1-S | Chantico\'s Fire', price:32, rarity:'classified' },
+  awp_noir: { name:'AWP | Neo-Noir', price:35, rarity:'covert' },
+  awp_hyper: { name:'AWP | Hyper Beast', price:38, rarity:'covert' },
+  deagle_code: { name:'Desert Eagle | Code Red', price:45, rarity:'covert' },
+  deagle_print: { name:'Desert Eagle | Printstream', price:47, rarity:'covert' },
+  usp_kill: { name:'USP-S | Kill Confirmed', price:51, rarity:'covert' },
+  awp_asii: { name:'AWP | Asiimov', price:66, rarity:'covert' },
+  m4_emp: { name:'M4A4 | The Emperor', price:75, rarity:'covert' },
+  mac10: { name:'MAC-10 | Neon Rider', price:97, rarity:'restricted' },
+  m4_print: { name:'M4A1-S | Printstream', price:134, rarity:'covert' },
+  ssg_blood: { name:'SSG 08 | Blood in the Water', price:150, rarity:'covert' },
+  mp9: { name:'MP9 | Hot Rod', price:174, rarity:'restricted' },
+  bowie: { name:'★ Bowie Knife | Fade', price:284, rarity:'rare' },
+  m9: { name:'★ M9 Bayonet | Crimson Web', price:358, rarity:'rare' },
+  flip: { name:'★ Flip Knife | Marble Fade', price:420, rarity:'rare' },
+  ak_fire: { name:'AK-47 | Fire Serpent', price:519, rarity:'covert' },
+  gut: { name:'★ Gut Knife | Doppler', price:620, rarity:'rare' },
+  glock: { name:'Glock-18 | Fade', price:1550, rarity:'covert' },
+  kara: { name:'★ Karambit | Doppler', price:1600, rarity:'rare' },
+  butterfly: { name:'★ Butterfly Knife | Fade', price:2200, rarity:'rare' },
+  howl: { name:'M4A4 | Howl', price:3690, rarity:'contraband' },
+  dragon: { name:'AWP | Dragon Lore', price:5490, rarity:'covert' },
+  gungnir: { name:'AWP | Gungnir', price:5466, rarity:'covert' }
+};
+
+const RARITY_COLORS = {
+  consumer:'#b0c3d9', industrial:'#5e98d9', milspec:'#4b69ff',
+  restricted:'#8847ff', classified:'#d32ce6', covert:'#eb4b4b',
+  contraband:'#e4ae39', rare:'#ffd700'
+};
+
+const CASES = {
+  budget: [
+    { id: 'b1', name: 'Песчаная буря', price: 1, img: 'yellow', items: [{s:'p250', c:0.40}, {s:'nova', c:0.30}, {s:'galil', c:0.15}, {s:'sg553', c:0.10}, {s:'famas', c:0.04}, {s:'ump', c:0.01}] },
+    { id: 'b2', name: 'Неоновый рейд', price: 8, img: 'cyan', items: [{s:'galil', c:0.20}, {s:'sg553', c:0.20}, {s:'famas', c:0.15}, {s:'ump', c:0.10}, {s:'fiveseven', c:0.10}, {s:'usps', c:0.08}, {s:'p90', c:0.06}, {s:'ak_red', c:0.05}, {s:'m4_chanti', c:0.03}, {s:'awp_noir', c:0.02}, {s:'awp_hyper', c:0.01}] }
+  ],
+  mid: [
+    { id: 'm1', name: 'Кровавая луна', price: 35, img: 'red', items: [{s:'ak_red', c:0.20}, {s:'m4_chanti', c:0.20}, {s:'awp_noir', c:0.15}, {s:'awp_hyper', c:0.15}, {s:'deagle_code', c:0.10}, {s:'deagle_print', c:0.08}, {s:'usp_kill', c:0.05}, {s:'awp_asii', c:0.04}, {s:'m4_emp', c:0.02}, {s:'mac10', c:0.01}] },
+    { id: 'm2', name: 'Золотая лихорадка', price: 130, img: 'gold', items: [{s:'awp_asii', c:0.20}, {s:'m4_emp', c:0.20}, {s:'mac10', c:0.15}, {s:'m4_print', c:0.15}, {s:'ssg_blood', c:0.10}, {s:'mp9', c:0.08}, {s:'bowie', c:0.05}, {s:'m9', c:0.04}, {s:'ak_fire', c:0.025}, {s:'glock', c:0.005}] }
+  ],
+  premium: [
+    { id: 'p1', name: 'Королевская битва', price: 450, img: 'purple', items: [{s:'m4_print', c:0.20}, {s:'ssg_blood', c:0.20}, {s:'mp9', c:0.15}, {s:'bowie', c:0.15}, {s:'m9', c:0.10}, {s:'ak_fire', c:0.08}, {s:'glock', c:0.05}, {s:'kara', c:0.04}, {s:'howl', c:0.025}, {s:'dragon', c:0.005}] },
+    { id: 'p2', name: 'Божественный', price: 1800, img: 'white', items: [{s:'bowie', c:0.15}, {s:'m9', c:0.15}, {s:'ak_fire', c:0.15}, {s:'glock', c:0.15}, {s:'kara', c:0.15}, {s:'howl', c:0.10}, {s:'dragon', c:0.10}, {s:'gungnir', c:0.05}] }
+  ]
+};
+
+function getCaseSVG(colorName) {
+  const colors = {
+    yellow: ['#ffd700', '#b8860b', '#1a1a1a'], gold: ['#ffc82c', '#996515', '#2a1a10'],
+    red: ['#ff3333', '#990000', '#1a0505'], cyan: ['#00ffff', '#008888', '#051a1a'],
+    purple: ['#aa33ff', '#550099', '#0a051a'], white: ['#ffffff', '#999999', '#1a1a1a']
+  };
+  const [c1, c2, c3] = colors[colorName] || colors.gold;
+  return `
+    <svg viewBox="0 0 200 160" style="width:100%; height:100%;">
+      <defs>
+        <linearGradient id="cg-${colorName}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
+        <linearGradient id="cg-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c3}"/><stop offset="100%" stop-color="#000000"/></linearGradient>
+        <filter id="glow-${colorName}"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="100" cy="145" rx="70" ry="10" fill="rgba(0,0,0,0.8)" filter="blur(4px)"/>
+      <rect x="30" y="50" width="140" height="90" rx="6" fill="url(#cg-dark)" stroke="${c3}" stroke-width="3"/>
+      <rect x="35" y="55" width="130" height="80" rx="4" fill="url(#cg-${colorName})" opacity="0.8"/>
+      <rect x="25" y="25" width="150" height="30" rx="6" fill="url(#cg-${colorName})" stroke="${c3}" stroke-width="3"/>
+      <rect x="30" y="30" width="140" height="20" rx="4" fill="url(#cg-dark)" opacity="0.3"/>
+      <path d="M30 50 L50 50 L50 70 L30 70 Z" fill="${c3}"/><path d="M170 50 L150 50 L150 70 L170 70 Z" fill="${c3}"/>
+      <path d="M30 140 L50 140 L50 120 L30 120 Z" fill="${c3}"/><path d="M170 140 L150 140 L150 120 L170 120 Z" fill="${c3}"/>
+      <rect x="85" y="60" width="30" height="24" rx="4" fill="#000" stroke="${c1}" stroke-width="2" filter="url(#glow-${colorName})"/><circle cx="100" cy="72" r="4" fill="${c1}"/>
+      <line x1="40" y1="100" x2="160" y2="100" stroke="${c1}" stroke-width="2" opacity="0.5"/>
+      <line x1="40" y1="110" x2="160" y2="110" stroke="${c1}" stroke-width="2" opacity="0.5"/>
+      <line x1="40" y1="120" x2="160" y2="120" stroke="${c1}" stroke-width="2" opacity="0.5"/>
+      <circle cx="40" cy="40" r="3" fill="${c3}"/><circle cx="160" cy="40" r="3" fill="${c3}"/>
+      <circle cx="40" cy="130" r="3" fill="${c3}"/><circle cx="160" cy="130" r="3" fill="${c3}"/>
+    </svg>`;
+}
+
+let state = { 
+  balance: 5000, inventory: [], currentCase: null, isSpinning: false, qty: 1, lastDropped: [],
+  betSkinId: null, targetSkinId: null, chance: 50, isUpgrading: false
+};
+let currency = 'USD';
+const RATE = 92;
+const SKIN_IMAGES = {};
+
+function fmt(usd) {
+  if (currency === 'USD') return '$' + usd.toLocaleString('en-US', {maximumFractionDigits: 2});
+  return (usd * RATE).toLocaleString('ru-RU', {maximumFractionDigits: 0}) + ' ₽';
+}
+
+async function loadSkinImages() {
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
+    const data = await res.json();
+    const neededSkins = Object.values(ALL_SKINS).map(s => s.name);
+    data.forEach(item => {
+      if (neededSkins.includes(item.name)) SKIN_IMAGES[item.name] = item.image;
+    });
+    renderCases(); renderUpgradeInv();
+    if (document.getElementById('case-modal').classList.contains('active') && state.currentCase && !state.isSpinning) openCase(state.currentCase.id);
+  } catch (e) { console.warn('API Error', e); }
+}
+
+function getSkinImg(skinId) {
+  const skin = ALL_SKINS[skinId];
+  const imgUrl = SKIN_IMAGES[skin.name];
+  if (imgUrl) return `<img src="${imgUrl}" alt="${skin.name}" draggable="false">`;
+  return `<div style="font-size:10px;text-align:center;color:var(--text-muted);line-height:1.2;">${skin.name.split('|')[1] || skin.name}</div>`;
+}
+
+function switchView(viewId, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  if (el) el.classList.add('active');
+  if (viewId === 'view-upgrades') renderUpgradeInv();
+}
+
+function renderBalance() { document.getElementById('main-balance').textContent = fmt(state.balance); }
+
+function renderCases() {
+  const renderGrid = (gridId, caseArr) => {
+    document.getElementById(gridId).innerHTML = caseArr.map(c => `
+      <div class="case-card" onclick="openCase('${c.id}')">
+        <div class="case-img">${getCaseSVG(c.img)}</div>
+        <div class="case-info">
+          <div class="case-name">${c.name}</div>
+          <div class="case-price">${fmt(c.price)}</div>
+        </div>
+      </div>
+    `).join('');
+  };
+  renderGrid('budget-grid', CASES.budget); renderGrid('mid-grid', CASES.mid); renderGrid('premium-grid', CASES.premium);
+}
+
+function renderFullInventory() {
+  const grid = document.getElementById('full-inv-grid');
+  const total = state.inventory.reduce((sum, id) => sum + ALL_SKINS[id].price, 0);
+  document.getElementById('inv-total').textContent = fmt(total);
+
+  if (state.inventory.length === 0) {
+    grid.innerHTML = `<div class="inv-empty"><svg viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1V3zm10 0v18m-5-9h10"/></svg><span>Инвентарь пуст</span></div>`;
+    return;
+  }
+  
+  grid.innerHTML = state.inventory.map((skinId, idx) => {
+    const s = ALL_SKINS[skinId];
+    return `
+      <div class="inv-card" style="--rarity: ${RARITY_COLORS[s.rarity]}">
+        <div class="img-box">${getSkinImg(skinId)}</div>
+        <div class="i-name">${s.name}</div>
+        <div class="i-price">${fmt(s.price)}</div>
+        <button class="sell-btn" onclick="sellItem(${idx})">Продать</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderUpgradeInv() {
+  const list = document.getElementById('upgrade-inv-list');
+  if (state.inventory.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">Инвентарь пуст</div>`;
+    return;
+  }
+  list.innerHTML = state.inventory.map((skinId, idx) => {
+    const s = ALL_SKINS[skinId];
+    return `
+      <div class="inv-item-mini" style="--rarity: ${RARITY_COLORS[s.rarity]}" onclick="selectBetSkin(${idx})">
+        <div style="width:50px;height:30px;display:flex;align-items:center;justify-content:center;">${getSkinImg(skinId)}</div>
+        <div class="im-info">
+          <div class="im-name">${s.name}</div>
+          <div class="im-price">${fmt(s.price)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openInventory(e) { if (e) e.preventDefault(); renderFullInventory(); document.getElementById('inv-modal').classList.add('active'); }
+function openCase(id) {
+  let foundCase = null;
+  for (const cat in CASES) { foundCase = CASES[cat].find(c => c.id === id); if (foundCase) break; }
+  if (!foundCase) return;
+  state.currentCase = foundCase; state.lastDropped = [];
+  document.getElementById('modal-title').textContent = foundCase.name;
+  document.getElementById('result-box').innerHTML = '<span class="result-hint">Нажмите «Открыть», чтобы запустить рулетку</span>';
+  const previewGrid = document.getElementById('preview-grid');
+  const sortedItems = [...foundCase.items].sort((a,b) => b.c - a.c);
+  previewGrid.innerHTML = sortedItems.map(it => {
+    const s = ALL_SKINS[it.s];
+    return `<div class="preview-item" style="--rarity: ${RARITY_COLORS[s.rarity]}"><div class="img-box">${getSkinImg(it.s)}</div><div class="p-name">${s.name}</div><div class="p-stats"><span class="chance">${(it.c * 100).toFixed(2)}%</span><span>${fmt(s.price)}</span></div></div>`;
+  }).join('');
+  updateSpinButton(); buildRoulette(foundCase);
+  document.getElementById('case-modal').classList.add('active');
+}
+
+function updateSpinButton() {
+  if (!state.currentCase) return;
+  const total = state.currentCase.price * state.qty;
+  document.getElementById('spin-price').textContent = fmt(total);
+  document.getElementById('spin-btn').disabled = state.balance < total;
+}
+
+function buildRoulette(c) {
+  const strip = document.getElementById('roulette'); const LEN = 50; const WIN_IDX = 43;
+  let items = [];
+  for (let i = 0; i < LEN; i++) items.push(pickWeighted(c.items));
+  items[WIN_IDX] = pickWeighted(c.items);
+  strip.innerHTML = items.map(skinId => {
+    const s = ALL_SKINS[skinId];
+    return `<div class="strip-item" style="--rarity: ${RARITY_COLORS[s.rarity]}"><div class="img-box">${getSkinImg(skinId)}</div><div class="s-name">${s.name.split('|')[1] || s.name}</div></div>`;
+  }).join('');
+  strip.style.transition = 'none'; strip.style.transform = 'translateX(0)';
+}
+
+function pickWeighted(items) {
+  let r = Math.random(), acc = 0;
+  for (const it of items) { acc += it.c; if (r <= acc) return it.s; }
+  return items[items.length - 1].s;
+}
+
+document.querySelectorAll('.qty-btn').forEach(btn => {
+  btn.onclick = () => { if (state.isSpinning) return; document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.qty = parseInt(btn.dataset.qty); updateSpinButton(); };
+});
+
+async function startMultiSpin(winners) {
+  const strip = document.getElementById('roulette'); const ITEM_W = 130; const containerW = strip.parentElement.clientWidth;
+  const isFast = document.getElementById('fast-spin').checked; const resultBox = document.getElementById('result-box'); const duration = isFast ? 30 : 5000;
+  resultBox.innerHTML = '<span class="result-hint">Крутим...</span>';
+  
+  for (let i = 0; i < winners.length; i++) {
+    const winnerId = winners[i]; const WIN_IDX = 43;
+    strip.style.transition = 'none'; strip.style.transform = 'translateX(0)';
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let items = [];
+    for (let j = 0; j < 50; j++) items.push(pickWeighted(state.currentCase.items));
+    items[WIN_IDX] = winnerId;
+    strip.innerHTML = items.map(skinId => {
+      const s = ALL_SKINS[skinId];
+      return `<div class="strip-item" style="--rarity: ${RARITY_COLORS[s.rarity]}"><div class="img-box">${getSkinImg(skinId)}</div><div class="s-name">${s.name.split('|')[1] || s.name}</div></div>`;
+    }).join('');
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const targetX = -(WIN_IDX * ITEM_W + ITEM_W / 2 - containerW / 2);
+    if (!isFast) strip.style.transition = `transform ${duration}ms cubic-bezier(0.1, 0.7, 0.2, 1)`;
+    strip.style.transform = `translateX(${targetX}px)`;
+    await new Promise(r => setTimeout(r, duration + 50));
+    const winEl = strip.querySelectorAll('.strip-item')[WIN_IDX];
+    if (winEl) winEl.classList.add('win');
+    state.inventory.push(winnerId); state.lastDropped.push(winnerId);
+    if (i < winners.length - 1) await new Promise(r => setTimeout(r, isFast ? 150 : 1000));
+  }
+  
+  let html = '<div class="result-grid">'; let totalVal = 0;
+  state.lastDropped.forEach(winner => {
+    const s = ALL_SKINS[winner]; totalVal += s.price;
+    html += `<div class="win-card" style="--rarity: ${RARITY_COLORS[s.rarity]}"><div class="img-box">${getSkinImg(winner)}</div><div class="w-info"><div class="w-name">${s.name}</div><div class="w-price">${fmt(s.price)}</div></div></div>`;
+  });
+  html += '</div><button class="sell-winners-btn" onclick="sellLastDropped()">Продать всё за ' + fmt(totalVal) + '</button>';
+  resultBox.innerHTML = html; state.isSpinning = false; updateSpinButton(); renderUpgradeInv();
+}
+
+document.getElementById('spin-btn').addEventListener('click', async () => {
+  if (state.isSpinning || !state.currentCase) return;
+  const totalCost = state.currentCase.price * state.qty;
+  if (state.balance < totalCost) return alert('Недостаточно средств!');
+  state.isSpinning = true; document.getElementById('spin-btn').disabled = true;
+  state.balance -= totalCost; renderBalance();
+  const winners = [];
+  for (let i = 0; i < state.qty; i++) winners.push(pickWeighted(state.currentCase.items));
+  await startMultiSpin(winners);
+});
+
+function sellLastDropped() {
+  if (state.lastDropped.length === 0) return;
+  let total = 0;
+  state.lastDropped.forEach(skinId => {
+    total += ALL_SKINS[skinId].price;
+    const idx = state.inventory.indexOf(skinId);
+    if (idx > -1) state.inventory.splice(idx, 1);
+  });
+  state.balance += total; state.lastDropped = [];
+  renderBalance();
+  document.getElementById('result-box').innerHTML = `<span class="result-hint" style="color:var(--green); font-weight:600; font-size:18px;">Успешно продано за ${fmt(total)}</span>`;
+  buildRoulette(state.currentCase); renderUpgradeInv();
+}
+
+function sellItem(idx) {
+  const id = state.inventory[idx]; if (!id) return;
+  state.balance += ALL_SKINS[id].price; state.inventory.splice(idx, 1);
+  renderBalance(); renderFullInventory(); renderUpgradeInv();
+}
+
+function sellAllInventory() {
+  if (state.inventory.length === 0) return;
+  const total = state.inventory.reduce((sum, id) => sum + ALL_SKINS[id].price, 0);
+  state.balance += total; state.inventory = [];
+  renderBalance(); renderFullInventory(); renderUpgradeInv();
+}
+
+// Модалки закрываются всегда, и по клику на фон тоже
+function closeModal(id) { 
+  document.getElementById(id).classList.remove('active'); 
+}
+document.querySelectorAll('.overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ================= АПГРЕЙДЫ =================
+function selectBetSkin(idx) {
+  if (state.isUpgrading) return;
+  state.betSkinId = state.inventory[idx];
+  updateUpgradeUI();
+}
+
+function updateUpgradeUI() {
+  const betSlot = document.getElementById('bet-slot');
+  const targetSlot = document.getElementById('target-slot');
+  const upgradeBtn = document.getElementById('upgrade-btn');
+  const wheel = document.getElementById('upgrade-wheel');
+
+  if (!state.betSkinId) {
+    betSlot.classList.remove('filled');
+    targetSlot.classList.remove('filled');
+    betSlot.innerHTML = `<div class="placeholder">Выберите скин слева</div>`;
+    targetSlot.innerHTML = `<div class="placeholder">Цель</div>`;
+    upgradeBtn.disabled = true;
+    upgradeBtn.innerHTML = `Апгрейд`;
+    wheel.style.background = `conic-gradient(var(--green) 0deg, var(--green) 180deg, var(--red) 180deg, var(--red) 360deg)`;
+    return;
+  }
+
+  const betSkin = ALL_SKINS[state.betSkinId];
+  betSlot.classList.add('filled');
+  betSlot.innerHTML = `
+    <div class="img-box" style="width:100%;height:70px;display:flex;align-items:center;justify-content:center;">${getSkinImg(state.betSkinId)}</div>
+    <div class="b-name">${betSkin.name}</div>
+    <div class="b-price">${fmt(betSkin.price)}</div>
+  `;
+
+  const chance = parseInt(document.getElementById('chance-slider').value);
+  state.chance = chance;
+  const targetValue = betSkin.price / (chance / 100);
+  
+  let closestSkinId = null;
+  let minDiff = Infinity;
+  for (const [id, skin] of Object.entries(ALL_SKINS)) {
+    if (skin.price > betSkin.price) {
+      const diff = Math.abs(skin.price - targetValue);
+      if (diff < minDiff) { minDiff = diff; closestSkinId = id; }
+    }
+  }
+
+  if (closestSkinId) {
+    state.targetSkinId = closestSkinId;
+    const targetSkin = ALL_SKINS[closestSkinId];
+    targetSlot.classList.add('filled');
+    targetSlot.innerHTML = `
+      <div class="img-box" style="width:100%;height:70px;display:flex;align-items:center;justify-content:center;">${getSkinImg(closestSkinId)}</div>
+      <div class="t-name">${targetSkin.name}</div>
+      <div class="t-price">${fmt(targetSkin.price)}</div>
+    `;
+    upgradeBtn.disabled = false;
+    upgradeBtn.innerHTML = `Апгрейд до ${targetSkin.name.split('|')[1] || targetSkin.name}`;
+  } else {
+    state.targetSkinId = null;
+    targetSlot.classList.remove('filled');
+    targetSlot.innerHTML = `<div class="placeholder">Нет подходящей цели</div>`;
+    upgradeBtn.disabled = true;
+    upgradeBtn.innerHTML = `Нет цели`;
+  }
+
+  document.getElementById('wheel-chance').textContent = chance + '%';
+  const angle = (chance / 100) * 360;
+  wheel.style.background = `conic-gradient(var(--green) 0deg, var(--green) ${angle}deg, var(--red) ${angle}deg, var(--red) 360deg)`;
+}
+
+document.getElementById('chance-slider').addEventListener('input', updateUpgradeUI);
+
+document.getElementById('upgrade-btn').addEventListener('click', () => {
+  if (state.isUpgrading || !state.betSkinId || !state.targetSkinId) return;
+  
+  state.isUpgrading = true;
+  document.getElementById('upgrade-btn').disabled = true;
+  
+  const wheel = document.getElementById('upgrade-wheel');
+  const center = document.getElementById('wheel-center');
+  const targetId = state.targetSkinId;
+  const chance = state.chance;
+  const angle = (chance / 100) * 360; // Исправлено: переменная angle теперь здесь!
+  
+  const win = Math.random() < (chance / 100);
+  
+  let stopAngle = 0;
+  if (win) {
+    stopAngle = Math.random() * angle; 
+  } else {
+    stopAngle = angle + Math.random() * (360 - angle);
+  }
+  
+  const totalRotation = 360 * 5 + (360 - stopAngle);
+  
+  wheel.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+  wheel.style.transform = `rotate(${totalRotation}deg)`;
+  
+  setTimeout(() => {
+    if (win) {
+      center.innerHTML = `<span style="color:var(--green);font-size:16px;text-align:center;line-height:1.2;font-weight:800;text-transform:uppercase;">Тебе<br>повезло!</span>`;
+    } else {
+      center.innerHTML = `<span style="color:var(--red);font-size:13px;text-align:center;line-height:1.2;font-weight:800;text-transform:uppercase;">Увы...<br>Повезет<br>в следующий раз</span>`;
+    }
+
+    const idx = state.inventory.indexOf(state.betSkinId);
+    if (idx > -1) state.inventory.splice(idx, 1);
+    if (win) state.inventory.push(targetId);
+
+    renderUpgradeInv();
+    renderFullInventory();
+    
+    setTimeout(() => {
+      state.betSkinId = null;
+      state.targetSkinId = null;
+      state.isUpgrading = false;
+      wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(0deg)';
+      
+      setTimeout(() => {
+        center.innerHTML = `
+          <span class="chance-val" id="wheel-chance">${chance}%</span>
+          <span class="chance-lbl">Шанс</span>
+        `;
+        updateUpgradeUI();
+      }, 50);
+    }, 3000);
+    
+  }, 4100);
+});
+
+// Обработчик смены валюты
+document.querySelectorAll('#currency-switch button').forEach(b => {
+  b.onclick = () => {
+    if (state.isSpinning || state.isUpgrading) return;
+    document.querySelector('#currency-switch .active').classList.remove('active');
+    b.classList.add('active');
+    currency = b.dataset.cur;
+    
+    renderCases(); 
+    renderBalance();
+    if (document.getElementById('inv-modal').classList.contains('active')) renderFullInventory();
+    if (document.getElementById('view-upgrades').classList.contains('active')) {
+      renderUpgradeInv();
+      updateUpgradeUI();
+    }
+    if (state.currentCase && document.getElementById('case-modal').classList.contains('active')) openCase(state.currentCase.id);
+  };
+});
+
+renderCases(); renderBalance();
+loadSkinImages();
+</script>
+</body>
+</html>
